@@ -1,31 +1,27 @@
-# Portable 12V CAN / OBD-II Bench Logger
+# portable-12v-can-bench-logger
 
-A lightweight setup for logging vehicle bus traffic, verifying wake/sleep timing,
-and running quick diagnostic spot-checks on a portable 12V bench or in-vehicle.
+Quick bench setup for logging CAN frames, checking wake/sleep timing, and catching
+dropped cyclic messages without tying up a full HIL rig.
 
-## Problem
-Running full HIL rigs for quick functional checks slows down daily debugging
-(e.g., confirming ignition-off sleep delay, cyclic frame presence, or DTC clearing).
+## Setup
 
-## Simplified Solution
-Pair a USB-to-CAN adapter and regulated 12V bench supply (or OBD-II breakout cable)
-with a single Python logger that timestamps frames, flags dropped cyclic IDs,
-and exports a clean CSV report.
+USB-to-CAN adapter, regulated 12V supply (or OBD-II breakout), and the Python script
+in this repo to flag missed frame intervals and write a CSV.
 
-## Bench Checklist (Precondition -> Procedure -> Acceptance Criteria)
+## Bench checklist
 
-| Step | Action | Expected Result |
-| :--- | :--- | :--- |
-| 1 | Verify 12V supply current limit (e.g., 2A) and 120-ohm bus termination | Clean CAN-H/CAN-L resistance (~60 ohm with two ends) |
-| 2 | Connect USB-CAN interface at target bitrate (e.g., 500 kbps) | Adapter opens with zero error frames |
-| 3 | Power terminal T15 ON and start frame logger | Target cyclic IDs appear at nominal period |
-| 4 | Stop a simulated peer message or toggle input | Timeout/missing-frame flag logged with timestamp |
-| 5 | Switch T15 OFF and monitor bus activity | Bus enters sleep within configured fallback timer |
-| 6 | Export CSV summary for ticket or test report | Zero unhandled errors; delta times match spec |
+1. Set the 12V supply current limit (around 2A) and check bus termination (~60 ohm across CAN-H/CAN-L with both ends terminated).
+2. Open the USB-CAN adapter at the right bitrate (usually 500 kbps) and confirm zero error frames.
+3. Switch T15 ON, start logging, and make sure expected cyclic IDs show up at normal period.
+4. Stop a simulated peer message or flip an input and verify the timeout gap gets flagged with a timestamp.
+5. Switch T15 OFF and watch the bus drop to sleep within the fallback timer.
+6. Save the CSV output with the ticket or test note.
 
-## Usage
-Run: `python3 can_timeout_watch.py`
+## Run
 
-## Safety Notes
-- Always fuse the 12V feed when tapping a vehicle OBD-II or accessory circuit.
-- Never transmit unverified raw frames onto a live vehicle safety bus.
+`python3 can_timeout_watch.py`
+
+## Notes
+
+- Fuse the 12V feed when tapping a vehicle OBD-II or accessory line.
+- Do not transmit unverified frames on a live vehicle bus.
